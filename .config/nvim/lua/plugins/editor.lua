@@ -1,5 +1,9 @@
--- oil (defaults are fine, just enable it)
-require("oil").setup({})
+-- oil (show hidden/dotfiles too)
+require("oil").setup({
+	view_options = {
+		show_hidden = true,
+	},
+})
 
 -- lazygit (use plenary for a floating window; <leader>lg opens it)
 vim.g.lazygit_floating_window_use_plenary = 1

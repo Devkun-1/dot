@@ -47,7 +47,7 @@ vim.pack.add({
 })
 
 require("plugins.editor")
-require("plugins.ui")
 require("plugins.colorscheme")
+require("plugins.ui")
 require("plugins.utils")
 require("plugins.lspconfig")
