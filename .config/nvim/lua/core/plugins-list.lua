@@ -15,7 +15,6 @@ vim.pack.add({
 	{ src = github("kdheepak/lazygit.nvim") }, -- lazygit
 
 	-- UI
-	{ src = github("nvim-mini/mini.icons") }, -- Mini Icons
 	{ src = github("folke/which-key.nvim") }, -- which-key
 	{ src = github("windwp/nvim-autopairs") }, -- auto pairs
 	{ src = github("nvim-lua/plenary.nvim") }, -- plenary
@@ -29,6 +28,7 @@ vim.pack.add({
 	{ src = github("folke/todo-comments.nvim") }, -- todo-comments
 	{ src = github("folke/trouble.nvim") }, -- trouble
 	{ src = github("lewis6991/gitsigns.nvim") }, -- git signs
+	{ src = github("tjdevries/colorbuddy.nvim") }, -- colorbuddy
 
 	-- Utils
 	{ src = github("saghen/blink.cmp"), version = vim.version.range("^1") }, -- blink cmp

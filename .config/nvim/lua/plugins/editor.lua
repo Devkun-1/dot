@@ -67,7 +67,7 @@ require("nvim-autopairs").setup({})
 -- snacks
 require("snacks").setup({
 	indent = { enabled = true },
-	notifier = { enabled = true },
+	notifier = { enabled = false }, -- noice handles vim.notify
 	statuscolumn = { enabled = true },
 	words = { enabled = true },
 })
@@ -91,8 +91,20 @@ require("conform").setup({
 		lua = { "stylua" },
 		python = { "isort", "black" },
 		javascript = { "prettierd", "prettier", stop_after_first = true },
-		typescript = { "prettier" },
+		javascriptreact = { "prettierd", "prettier", stop_after_first = true },
+		typescript = { "prettierd", "prettier", stop_after_first = true },
+		typescriptreact = { "prettierd", "prettier", stop_after_first = true },
+		css = { "prettierd", "prettier", stop_after_first = true },
+		scss = { "prettierd", "prettier", stop_after_first = true },
+		html = { "prettierd", "prettier", stop_after_first = true },
+		json = { "prettierd", "prettier", stop_after_first = true },
+		jsonc = { "prettierd", "prettier", stop_after_first = true },
+		yaml = { "prettierd", "prettier", stop_after_first = true },
+		markdown = { "prettierd", "prettier", stop_after_first = true },
 		c = { "clang-format" },
+		cpp = { "clang-format" },
+		go = { "gofmt" },
+		rust = { "rustfmt" },
 	},
 })
 

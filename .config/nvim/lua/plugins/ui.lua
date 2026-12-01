@@ -1,6 +1,3 @@
--- mini-icons
-require("mini.icons").setup({})
-
 -- web dev icons
 require("nvim-web-devicons").setup({})
 
@@ -10,6 +7,11 @@ require("which-key").setup({
 	spec = {
 		{ "<leader>f", group = "Find" },
 		{ "<leader>l", group = "Lazygit" },
+		{ "<leader>c", group = "Code" },
+		{ "<leader>b", group = "Buffer" },
+		{ "<leader>t", group = "Terminal" },
+		{ "<leader>h", group = "Git hunk" },
+		{ "<leader>x", group = "Trouble" },
 	},
 })
 
@@ -67,9 +69,14 @@ treesitter.install({
 	"query",
 	"vimdoc",
 	"c",
+	"cpp",
 	"java",
 	"rust",
 	"ron",
+	"lua",
+	"markdown",
+	"markdown_inline",
+	"toml",
 })
 
 -- safe treesitter start + indentation
@@ -304,7 +311,9 @@ require("todo-comments").setup({})
 require("trouble").setup({})
 
 -- gitsigns
-require("gitsigns").setup({
+local gitsigns = require("gitsigns")
+
+gitsigns.setup({
 	signs = {
 		delete = { text = "_" },
 		topdelete = { text = "‾" },
@@ -315,3 +324,17 @@ require("gitsigns").setup({
 		untracked = { text = "┆" },
 	},
 })
+
+vim.keymap.set("n", "]h", gitsigns.next_hunk, { desc = "Next git hunk" })
+vim.keymap.set("n", "[h", gitsigns.prev_hunk, { desc = "Previous git hunk" })
+vim.keymap.set("n", "<leader>hs", gitsigns.stage_hunk, { desc = "Stage hunk" })
+vim.keymap.set("n", "<leader>hr", gitsigns.reset_hunk, { desc = "Reset hunk" })
+vim.keymap.set("v", "<leader>hs", function()
+	gitsigns.stage_hunk({ vim.fn.line("."), vim.fn.line("v") })
+end, { desc = "Stage selected lines" })
+vim.keymap.set("v", "<leader>hr", function()
+	gitsigns.reset_hunk({ vim.fn.line("."), vim.fn.line("v") })
+end, { desc = "Reset selected lines" })
+vim.keymap.set("n", "<leader>hp", gitsigns.preview_hunk, { desc = "Preview hunk" })
+vim.keymap.set("n", "<leader>hb", gitsigns.blame_line, { desc = "Blame line" })
+vim.keymap.set("n", "<leader>hd", gitsigns.diffthis, { desc = "Diff this" })

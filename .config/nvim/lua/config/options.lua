@@ -11,3 +11,20 @@ vim.o.cursorline = true
 
 vim.o.pumheight = 10
 vim.o.pumwidth = 10
+
+-- use the system clipboard when a provider is available
+if vim.fn.executable("wl-copy") == 1 or vim.fn.executable("xclip") == 1 or vim.fn.executable("xsel") == 1 then
+	vim.o.clipboard = "unnamedplus"
+end
+
+vim.o.undofile = true
+vim.o.ignorecase = true
+vim.o.smartcase = true
+vim.o.scrolloff = 8
+vim.o.sidescrolloff = 8
+vim.o.splitright = true
+vim.o.splitbelow = true
+vim.o.updatetime = 250
+vim.o.mouse = "a"
+vim.o.confirm = true
+vim.o.winborder = "rounded"
