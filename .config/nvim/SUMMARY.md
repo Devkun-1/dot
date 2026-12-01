@@ -204,7 +204,42 @@ yaml-language-server
 
 ---
 
-## 10. สิ่งที่ยังค้างอยู่
+## 10. Keymaps สำหรับ VS Code (`lua/config/vscode.lua`)
+
+เพิ่ม keymap ให้เหมือน `lua/config/keymaps.lua` แต่เรียกใช้คำสั่งของ VS Code ผ่าน `vim.fn.VSCodeNotify()`:
+
+| Keymap | คำสั่ง VS Code |
+| --- | --- |
+| `<leader>e` | `workbench.view.explorer` |
+| `<leader>lg` | `workbench.view.scm` |
+| `<leader>?` | `workbench.action.openGlobalKeybindings` |
+| `<leader>ff` | `workbench.action.quickOpen` |
+| `<leader>fg` | `workbench.action.findInFiles` |
+| `<leader>fb` | `workbench.action.showAllEditors` |
+| `<leader>fh` | `workbench.action.showCommands` |
+| `<leader>fd` / `<leader>fD` | `workbench.actions.view.problems` |
+| `<leader>fc` | `workbench.action.selectTheme` |
+| `<leader>ft` | `workbench.action.findInFiles` |
+| `sv` | `workbench.action.splitEditor` |
+| `ss` | `workbench.action.splitEditorOrthogonal` |
+| `<S-h>` / `<S-l>` | `workbench.action.previousEditor` / `nextEditor` |
+| `<C-h/j/k/l>` | `workbench.action.focus{Left,Below,Above,Right}Group` |
+| `<C-Up/Down/Left/Right>` | `workbench.action.increase/decreaseView{Height,Width}` |
+| `]t` / `[t` | `editor.action.marker.next` / `prev` |
+| `<leader>cf` | `editor.action.formatDocument` (normal) / `formatSelection` (visual) |
+| `<leader>cd` | `editor.action.showHover` |
+| `<leader>xx` | `workbench.actions.view.problems` |
+| `<leader>xs` | `workbench.action.gotoSymbol` |
+| `<leader>bd` | `workbench.action.closeActiveEditor` |
+| `<leader>bo` | `workbench.action.closeOtherEditors` |
+| `<leader>tt` | `workbench.action.terminal.toggleTerminal` |
+
+หมายเหตุ: `mapleader` และ `maplocalleader` ถูกตั้งในไฟล์นี้ด้วย เพราะ branch ของ VS Code
+จะ return ก่อนโหลด `config.options`
+
+---
+
+## 11. สิ่งที่ยังค้างอยู่
 
 ### Clipboard
 
@@ -234,6 +269,7 @@ init.lua
 lua/config/colorbuddy.lua        (ใหม่)
 lua/config/options.lua
 lua/config/keymaps.lua
+lua/config/vscode.lua
 lua/core/plugins-list.lua
 lua/plugins/editor.lua
 lua/plugins/lspconfig.lua
