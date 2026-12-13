@@ -28,3 +28,5 @@ vim.o.updatetime = 250
 vim.o.mouse = "a"
 vim.o.confirm = true
 vim.o.winborder = "rounded"
+
+
