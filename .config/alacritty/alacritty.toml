@@ -2,6 +2,10 @@
 size = 10
 normal = { family = "MartianMono Nerd Font" }
 
+[cursor]
+style = { shape = "Beam", blinking = "On"}
+vi_mode_style = { shape = "Block", blinking = "Off"}
+
 [env]
 TERM = "xterm-256color"
 
