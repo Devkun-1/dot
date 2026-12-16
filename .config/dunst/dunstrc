@@ -1,0 +1,136 @@
+# ─────────────────────────────────────────────────────────────
+#  dunst · Tokyo Night (Night) · minimal
+#  - no border (frame_width = 0)
+#  - 12px rounded corners
+#  - icons for volume / brightness OSD
+# ─────────────────────────────────────────────────────────────
+
+[global]
+    ### Display ###
+    monitor = 0
+    follow = mouse
+
+    ### Geometry ###
+    # Dynamic width/height: shrink-wraps short OSD messages,
+    # capped at a comfortable maximum.
+    width = (0, 340)
+    height = (0, 200)
+
+    origin = top-right
+    offset = (16, 16)
+    scale = 0
+
+    notification_limit = 5
+
+    ### Progress bar (volume / brightness) ###
+    progress_bar = true
+    progress_bar_height = 4
+    progress_bar_frame_width = 0
+    progress_bar_min_width = 140
+    progress_bar_max_width = 280
+    progress_bar_corner_radius = 2
+    progress_bar_corners = all
+
+    ### Icons ###
+    icon_corner_radius = 0
+    enable_recursive_icon_lookup = true
+    icon_theme = "TokyoNightDunst, Adwaita"
+    icon_position = left
+    min_icon_size = 32
+    max_icon_size = 40
+
+    ### Look ###
+    indicate_hidden = no
+    transparency = 0
+
+    # Minimal: no separator, use gaps instead so each notification
+    # is its own 12px-rounded pill.
+    separator_height = 0
+    gap_size = 8
+
+    padding = 12
+    horizontal_padding = 14
+    text_icon_padding = 12
+
+    # Borderless. frame_color is kept as background so nothing
+    # can ever peek through if a frame is ever re-enabled.
+    frame_width = 0
+    frame_color = "#1a1b26"
+
+    separator_color = "#1a1b26"
+
+    sort = urgency_descending
+    idle_threshold = 120
+
+    ### Text ###
+    font = "JetBrainsMono Nerd Font 10"
+    line_height = 0
+    markup = full
+    format = "<b>%s</b>\n%b"
+    alignment = left
+    vertical_alignment = center
+    show_age_threshold = -1
+    ellipsize = middle
+    ignore_newline = no
+    stack_duplicates = true
+    hide_duplicate_count = true
+    show_indicators = no
+    enable_posix_regex = false
+
+    ### History ###
+    sticky_history = yes
+    history_length = 20
+
+    ### Misc ###
+    dmenu = /usr/bin/wmenu -p dunst:
+    browser = /usr/bin/xdg-open
+    always_run_script = true
+    title = Dunst
+    class = Dunst
+
+    # 12px rounded corners
+    corner_radius = 12
+    corners = all
+
+    ignore_dbusclose = false
+
+    ### Wayland ###
+    # layer = overlay
+    force_xwayland = false
+
+    ### Mouse ###
+    mouse_left_click = close_current
+    mouse_middle_click = close_current
+    mouse_right_click = close_all
+
+[experimental]
+    per_monitor_dpi = false
+    pause_on_mouse_over = false
+    enable_pcre_regex = false
+
+# ── Tokyo Night palette ──────────────────────────────────────
+# bg #1a1b26 · fg #c0caf5 · comment #565f89
+# blue #7aa2f7 · yellow #e0af68 · red #f7768e
+
+[urgency_low]
+    background = "#1a1b26"
+    foreground = "#565f89"
+    highlight = "#565f89"
+    timeout = 5
+    default_icon = dialog-information
+
+[urgency_normal]
+    background = "#1a1b26"
+    foreground = "#c0caf5"
+    highlight = "#7aa2f7"
+    timeout = 6
+    override_pause_level = 30
+    default_icon = dialog-information
+
+[urgency_critical]
+    background = "#1a1b26"
+    foreground = "#f7768e"
+    highlight = "#f7768e"
+    timeout = 0
+    override_pause_level = 60
+    default_icon = dialog-warning
