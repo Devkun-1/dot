@@ -1,0 +1,22 @@
+prefer-no-csd
+
+include "configs/binds.kdl"
+include "configs/input.kdl"
+include "configs/layout.kdl"
+include "configs/windows.kdl"
+include "configs/animations.kdl"
+include "configs/display.kdl"
+
+spawn-sh-at-startup "swaybg -i /home/kun/Pictures/Wallpapers/cozy-rainy-night-desk-by-the-window-er-1366x768.jpg"
+spawn-sh-at-startup "dunst &"
+
+hotkey-overlay {
+    // Uncomment this line to disable the "Important Hotkeys" pop-up at startup.
+    // skip-at-startup
+}
+
+screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
+
+
+
+
