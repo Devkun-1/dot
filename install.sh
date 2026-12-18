@@ -36,7 +36,7 @@ PACMAN_PACKAGES=(
 	pipewire pipewire-alsa pipewire-jack pipewire-pulse wireplumber gst-plugin-pipewire
 	# wayland / desktop
 	polkit xdg-desktop-portal xdg-desktop-portal-gtk xdg-desktop-portal-wlr
-	xdg-utils xorg-xwayland swaybg grim slurp wf-recorder wmenu
+	xdg-utils xorg-xwayland niri swaybg swaylock grim slurp wf-recorder wmenu
 	dunst brightnessctl playerctl wl-clipboard xclip
 	# hardware / system
 	bluez bluez-utils cups cups-pk-helper system-config-printer usbutils
@@ -58,7 +58,6 @@ X11_PACKAGES=(
 
 # Packages that are only available in the AUR.
 AUR_PACKAGES=(
-	swayfx
 	vesktop-bin
 	brave-bin
 )
@@ -94,7 +93,7 @@ Usage: ./install.sh [options]
 Options:
   --packages-only   Install packages/services, do not link dotfiles
   --link-only       Only link dotfiles, do not install packages
-  --no-aur          Skip AUR packages (swayfx, vesktop-bin, brave-bin)
+  --no-aur          Skip AUR packages (vesktop-bin, brave-bin)
   --no-flatpak      Skip Flatpak installation
   --no-update       Do not run a full system upgrade (pacman -Syu)
   --with-x11        Also install the optional X11 packages
@@ -247,7 +246,6 @@ ensure_aur_helper() {
 install_aur_packages() {
 	ensure_aur_helper
 	log "Installing AUR packages with $AUR_HELPER..."
-	warn "swayfx conflicts with sway; $AUR_HELPER may ask to replace it."
 	"$AUR_HELPER" -S --needed --noconfirm "${AUR_PACKAGES[@]}" ||
 		die "AUR installation failed. Check the output above."
 	ok "AUR packages installed"
@@ -332,10 +330,10 @@ link_dotfiles() {
 	done
 	shopt -u nullglob
 
-	# Scripts must be executable to work from Sway shortcuts.
+	# Scripts must be executable to work from niri key bindings.
 	find "$DOTFILES_DIR/.config" -type f -name '*.sh' -exec chmod +x {} +
 
-	# Directories used by the Sway scripts.
+	# Directories used by the niri scripts.
 	mkdir -p "$HOME/Pictures/Screenshots" "$HOME/Pictures/Wallpapers"
 
 	ok "dotfiles linked"
@@ -362,13 +360,13 @@ sync_nvim() {
 post_install_notes() {
 	local wallpaper="$HOME/Pictures/Wallpapers/cozy-rainy-night-desk-by-the-window-er-1366x768.jpg"
 
-	if ((DO_PACKAGES)) && ! command -v sway >/dev/null 2>&1; then
-		warn "No Wayland compositor found. Install swayfx (AUR) or sway before starting the desktop."
+	if ((DO_PACKAGES)) && ! command -v niri >/dev/null 2>&1; then
+		warn "No Wayland compositor found. Install niri before starting the desktop."
 	fi
 
 	if ((DO_LINK)) && [[ ! -f $wallpaper ]]; then
 		warn "Wallpaper not found: $wallpaper"
-		warn "Edit the 'output * bg ...' line in ~/.config/sway/config."
+		warn "Edit the spawn-sh-at-startup line in ~/.config/niri/config.kdl."
 	fi
 
 	if [[ -f /boot/grub/grub.cfg ]] && command -v grub-mkconfig >/dev/null 2>&1; then
@@ -409,8 +407,8 @@ main() {
 
 	echo
 	log "Done."
-	echo "  Log out and back in (or reboot) before starting Sway."
-	echo "  Start Sway with: sway"
+	echo "  Log out and back in (or reboot) before starting niri."
+	echo "  Start niri with: niri"
 	echo "  Open nvim once to finish installing plugins."
 	if [[ -d $BACKUP_DIR ]]; then
 		echo "  Your previous configs were backed up to: $BACKUP_DIR"
