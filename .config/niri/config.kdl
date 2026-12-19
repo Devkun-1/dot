@@ -9,6 +9,8 @@ include "configs/display.kdl"
 
 spawn-sh-at-startup "swaybg -i /home/kun/Pictures/Wallpapers/cozy-rainy-night-desk-by-the-window-er-1366x768.jpg"
 spawn-sh-at-startup "dunst &"
+spawn-at-startup "dbus-update-activation-environment" "--systemd" "WAYLAND_DISPLAY" "XDG_CURRENT_DESKTOP=niri"
+
 
 hotkey-overlay {
     // Uncomment this line to disable the "Important Hotkeys" pop-up at startup.

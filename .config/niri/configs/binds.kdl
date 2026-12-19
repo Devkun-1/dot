@@ -35,7 +35,7 @@ binds {
 
     XF86AudioRaiseVolume  { spawn "/home/kun/.config/niri/scripts/volume.sh" "up"; }
     XF86AudioLowerVolume  { spawn "/home/kun/.config/niri/scripts/volume.sh" "down"; }
-    XF86AudioMute         { spawn "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"; }
+    XF86AudioMute         { spawn "/home/kun/.config/niri/scripts/volume.sh" "mute"; }
     XF86AudioMicMute      { spawn "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"; }
 
     // Example media keys mapping using playerctl.
