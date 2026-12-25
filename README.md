@@ -10,7 +10,7 @@
 | ------------------- | ---------------------------------------- | ------------------------------------ |
 | OS                  | Arch Linux                               | -                                    |
 | Display server      | Wayland                                  | -                                    |
-| Window manager (WM) | **niri**                                 | `.config/niri/config.kdl`            |
+| Window manager (WM) | **dwl**                                  | `.config/dwl/config.h`               |
 | Terminal            | Alacritty                                | `.config/alacritty/alacritty.toml`   |
 | Shell               | Zsh                                      | -                                    |
 | Multiplexer         | tmux                                     | `.config/tmux/tmux.conf`             |
