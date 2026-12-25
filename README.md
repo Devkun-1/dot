@@ -12,17 +12,17 @@
 | Display server      | Wayland                                  | -                                    |
 | Window manager (WM) | **dwl**                                  | `.config/dwl/config.h`               |
 | Terminal            | Alacritty                                | `.config/alacritty/alacritty.toml`   |
-| Shell               | Zsh                                      | -                                    |
+| Shell               | Zsh                                      | `~/.zshrc                            |
 | Multiplexer         | tmux                                     | `.config/tmux/tmux.conf`             |
 | Editor              | Neovim (vim.pack)                        | `.config/nvim/`                      |
-| App launcher        | wmenu (`wmenu-run`)                      | `.config/niri/configs/binds.kdl`     |
+| App launcher        | wmenu (`wmenu-run`)                      |                                      |
 | Notifications       | dunst                                    | `.config/dunst/dunstrc`              |
-| Wallpaper           | swaybg                                   | `.config/niri/config.kdl`            |
-| Screenshot          | grim + slurp + wl-clipboard              | `.config/niri/scripts/screenshot.sh` |
-| Screen lock         | swaylock                                 | `.config/niri/configs/binds.kdl`     |
-| Audio               | PipeWire + WirePlumber (`wpctl`)         | `.config/niri/scripts/volume.sh`     |
-| Brightness          | brightnessctl                            | `.config/niri/scripts/brightness.sh` |
-| Media keys          | playerctl                                | `.config/niri/configs/binds.kdl`     |
+| Wallpaper           | swaybg                                   |                                      |
+| Screenshot          | grim + slurp + wl-clipboard              |                                      |
+| Screen lock         | swaylock                                 |                                      |
+| Audio               | PipeWire + WirePlumber (`wpctl`)         |                                      |
+| Brightness          | brightnessctl                            |                                      |
+| Media keys          | playerctl                                |                                      |
 | File manager        | Thunar (GUI), yazi / vifm (CLI)          | -                                    |
 | Font                | MartianMono Nerd Font + Noto fonts       | `.config/alacritty/alacritty.toml`   |
 | Package manager     | pacman, yay (AUR), Flatpak               | -                                    |
@@ -52,18 +52,18 @@ cd ~/.dots
 curl -fsSL https://raw.githubusercontent.com/Devkun-1/dot/main/bootstrap.sh | bash
 ```
 
-5. หลังติดตั้งให้ reboot หรือ logout/login ใหม่ แล้วสั่ง `niri` เพื่อเข้า desktop
+5. หลังติดตั้งให้ reboot หรือ logout/login ใหม่ แล้วสั่ง `dwl` เพื่อเข้า desktop
 6. เปิด `nvim` หนึ่งครั้งเพื่อให้ติดตั้ง plugin ให้เสร็จ
 
 สคริปต์จะทำให้ทั้งหมดนี้:
 
 - ติดตั้งแพ็กเกจ pacman (desktop, Wayland, เสียง, ฟอนต์, dev tools)
-- ติดตั้ง `niri` และแพ็กเกจ Wayland จาก pacman
+- ติดตั้ง `dwl` และแพ็กเกจ Wayland จาก pacman
 - ติดตั้ง `yay` ถ้ายังไม่มี แล้วติดตั้งแพ็กเกจ AUR (`vesktop-bin`, `brave-bin`)
 - ติดตั้ง Flatpak (`io.mrarm.mcpelauncher`) และเพิ่ม remote `flathub`
 - เปิดใช้งาน PipeWire และ Bluetooth
 - symlink ไฟล์ใน `.config/` ไปที่ `~/.config/` (ไฟล์เดิมจะถูกย้ายไป `~/.dots-backup-<วันที่>`)
-- ให้สิทธิ์ executable กับสคริปต์ของ niri
+- ให้สิทธิ์ executable กับสคริปต์ของ dwl
 
 ตัวเลือกที่ใช้ได้:
 
@@ -78,8 +78,8 @@ curl -fsSL https://raw.githubusercontent.com/Devkun-1/dot/main/bootstrap.sh | ba
 
 หมายเหตุ:
 
-- `niri` อยู่ใน official repo จึงติดตั้งผ่าน pacman ไม่ต้องใช้ AUR
-- เปลี่ยน path wallpaper ใน `.config/niri/config.kdl` ให้ตรงกับเครื่องใหม่ (ค่าเริ่มต้นชี้ไปที่ `~/Pictures/Wallpapers/cozy-rainy-night-desk-by-the-window-er-1366x768.jpg`)
+- `dwl` อยู่ใน official repo จึงติดตั้งผ่าน pacman ไม่ต้องใช้ AUR
+- เปลี่ยน path wallpaper ใน `.config/dwl/config.kdl` ให้ตรงกับเครื่องใหม่ (ค่าเริ่มต้นชี้ไปที่ `~/Pictures/Wallpapers/cozy-rainy-night-desk-by-the-window-er-1366x768.jpg`)
 - ถ้าใช้ GRUB หลังลง `linux-zen` ควรสั่ง `sudo grub-mkconfig -o /boot/grub/grub.cfg`
 
 # 1 Install Packages ติดตั้งแพคเกจพื้นฐานสำหรับระบบ สำหรับกู
@@ -93,7 +93,7 @@ curl -fsSL https://raw.githubusercontent.com/Devkun-1/dot/main/bootstrap.sh | ba
 ### Install Wayland Packages
 
 ```bash
- sudo pacman -S niri swaybg swaylock grim slurp wf-recorder wmenu xdg-desktop-portal-wlr xorg-xwayland
+ sudo pacman -S  swaybg swaylock grim slurp wf-recorder wmenu xdg-desktop-portal-wlr xorg-xwayland
 ```
 
 ### Install X11 Packages
