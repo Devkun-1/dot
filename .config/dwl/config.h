@@ -36,7 +36,7 @@ static const char *const autostart[] = {
     "systemctl", "--user", "import-environment", "WAYLAND_DISPLAY", "XDG_CURRENT_DESKTOP", NULL,
     "dbus-update-activation-environment", "--systemd", "WAYLAND_DISPLAY", "XDG_CURRENT_DESKTOP=sway", NULL,
     "dunst", "&", NULL, 
-    "swaybg", "-i", "/home/kun/Pictures/Wallpapers/purple-cat-sleeping-on-a-bed-pg-1366x768.jpg", NULL,
+    "swaybg", "-i", "/home/kun/.config/dwl/Wallpapers/lone-warrior-beneath-a-brilliant-mountain-sky-cq-1366x768.jpg", NULL,
     // "wbg", "/path/to/your/image", NULL,
     NULL /* terminate */
 };
@@ -46,6 +46,7 @@ static const Rule rules[] = {
     {"Gimp_EXAMPLE", NULL, 0, 1,
      -1}, /* Start on currently visible tags floating, not tiled */
     {"firefox_EXAMPLE", NULL, 1 << 8, 0, -1}, /* Start on ONLY tag "9" */
+		{"thunar", NULL,  0, 1, -1,},
     /* default/example rule: can be changed but cannot be eliminated; at least
        one rule must exist */
 };

@@ -57,3 +57,4 @@ fi
 
 # Hand over to the main installer, passing through any options.
 exec "$DOTS_DIR/install.sh" "$@"
+
