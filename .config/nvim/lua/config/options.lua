@@ -2,12 +2,12 @@ vim.g.mapleader = " "
 vim.g.maplocalleader = "//"
 
 vim.o.number = true
-vim.o.relativenumber = true
+vim.o.relativenumber = false
 vim.o.wrap = false
 vim.o.shiftwidth = 2
 vim.o.tabstop = 2
 vim.o.signcolumn = "yes"
-vim.o.cursorline = true
+vim.o.cursorline = false
 
 vim.o.pumheight = 10
 vim.o.pumwidth = 10
@@ -29,4 +29,7 @@ vim.o.mouse = "a"
 vim.o.confirm = true
 vim.o.winborder = "rounded"
 
+vim.o.guicursor = ""
 
+-- blank start screen (no intro message)
+vim.opt.shortmess:append("I")

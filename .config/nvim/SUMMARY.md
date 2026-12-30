@@ -1,6 +1,7 @@
 # สรุปการปรับแต่ง Neovim Config
 
-วันที่: 1 ธันวาคม 2026
+วันที่เริ่ม: 1 ธันวาคม 2026
+อัปเดตล่าสุด: 29 ธันวาคม 2026
 
 สรุปงานที่ทำในเซสชันนี้ทั้งหมด เพื่อให้ config ใช้งานได้ครบขึ้นและลดความซ้ำซ้อนของ plugin
 
@@ -99,8 +100,8 @@ arduino-cli config init
 - ลบ `mini.icons` ออกจาก `lua/core/plugins-list.lua`
 - ลบ `require("mini.icons").setup({})` ออกจาก `lua/plugins/ui.lua`
   - ใช้ `nvim-web-devicons` ตัวเดียว เพราะ bufferline/lualine เรียกใช้ก่อน mini.icons จะ mock
-- ปิด `snacks.notifier` ใน `lua/plugins/editor.lua`
-  - ให้ `noice.nvim` จัดการ `vim.notify` ที่เดียว
+- ปิด `snacks.notifier` ใน `lua/plugins/editor.lua` และ `noice` notify
+  - ใช้ `vim.notify` ของ Neovim โดยตรง (noice เก็บไว้แค่ LSP progress)
 
 ---
 
@@ -239,7 +240,135 @@ yaml-language-server
 
 ---
 
-## 11. สิ่งที่ยังค้างอยู่
+## 11. Blink.cmp (`lua/plugins/utils.lua`)
+
+ลบขอบ (border) ของ blink.cmp โดยกำหนดเป็น `"none"`:
+
+```lua
+completion = {
+	documentation = {
+		auto_show = true,
+		window = { border = "none" },
+	},
+	menu = {
+		border = "none",
+		-- ...
+	},
+}
+```
+
+- `completion.menu.border = "none"` → ไม่มีขอบที่เมนู completion
+- `completion.documentation.window.border = "none"` → ไม่มีขอบที่หน้าต่าง documentation
+
+หมายเหตุ: ก่อนหน้านี้ blink.cmp รับค่า border จาก `vim.o.winborder = "rounded"` โดยอัตโนมัติ
+(Neovim 0.11+) การตั้งค่าใน blink.cmp จะ override ค่า global เฉพาะของ blink.cmp เท่านั้น
+
+---
+
+## 12. Statusline แทน lualine (`lua/plugins/ui.lua`, `lua/core/plugins-list.lua`)
+
+- ลบ plugin `nvim-lualine/lualine.nvim` ออกจาก `lua/core/plugins-list.lua`
+- ลบ config lualine และ helper functions ที่เกี่ยวข้องออกจาก `lua/plugins/ui.lua`
+- เปลี่ยนมาใช้ statusline แบบ minimal ของ Neovim:
+
+```lua
+-- minimal statusline: filename + git branch
+local function git_branch()
+	local branch = vim.b.gitsigns_head
+	if branch == nil or branch == "" then
+		return ""
+	end
+	return branch
+end
+
+_G.NvimStatuslineGitBranch = git_branch
+
+vim.o.statusline = "%<%t %=%{v:lua.NvimStatuslineGitBranch()}"
+```
+
+แสดงเฉพาะ:
+- ชื่อไฟล์ (`%t`) ด้านซ้าย
+- git branch (`vim.b.gitsigns_head`) ด้านขวา
+
+หมายเหตุ: branch มาจาก gitsigns จึงจะแสดงเมื่อ gitsigns ทำงานกับ buffer นั้น ๆ
+
+> หมายเหตุ: statusline minimal นี้ถูกแทนที่ด้วย lualine ในหัวข้อ 14
+
+---
+
+## 13. Noice.nvim แบบ minimal (`lua/plugins/ui.lua`, `lua/plugins/editor.lua`)
+
+ปรับ `noice.nvim` ให้ทำหน้าที่แค่แสดงสถานะ **LSP progress** เท่านั้น และคืน cmdline/messages/popupmenu ให้ Neovim ทำงานแบบเดิม:
+
+```lua
+require("noice").setup({
+	cmdline = { enabled = false },
+	messages = { enabled = false },
+	popupmenu = { enabled = false },
+	notify = { enabled = false },
+	lsp = {
+		progress = { enabled = true },
+		hover = { enabled = false },
+		signature = { enabled = false },
+		message = { enabled = false },
+	},
+})
+```
+
+- ปิด cmdline popup + format/icon ทั้งหมด → ใช้ cmdline พื้นฐานของ Neovim ที่บรรทัดล่างสุด
+- ปิด messages/popupmenu/notify → ไม่ใช้ `vim.ui_attach` และไม่ override `vim.notify`
+  (`snacks.notifier` ยังปิดอยู่ จึงใช้ `vim.notify` ของ Neovim โดยตรง)
+- เปิดเฉพาะ `lsp.progress` → แสดง mini progress (เช่น `indexing (42%) ... Loading`
+  และเครื่องหมาย `✓` เมื่อโหลดเสร็จ)
+- ปิด hover, signature และ LSP message ของ noice ที่เหลือทั้งหมด
+
+ตรวจสอบแล้ว:
+- ใน tmux พิมพ์ `:echo "hello"` แล้ว cmdline แสดงที่บรรทัดล่างสุดเหมือน Neovim ปกติ
+- จำลอง event `LspProgress` แล้วขึ้น progress mini มุมขวาล่าง และขึ้น `✓` ตอนจบ
+- `nvim --headless` โหลด config ได้โดยไม่มี error
+
+---
+
+## 14. lualine สไตล์ LazyVim + folder + branch icons (`lua/core/plugins-list.lua`, `lua/plugins/ui.lua`, `lua/config/options.lua`)
+
+- เพิ่ม `nvim-lualine/lualine.nvim` กลับเข้า `lua/core/plugins-list.lua`
+- ลบ statusline minimal เดิมใน `lua/plugins/ui.lua` แล้วใช้ lualine เป็นหลัก
+- ปรับ layout ให้ใกล้เคียง LazyVim แต่ไม่รก:
+
+| Section | เนื้อหา |
+| --- | --- |
+| `lualine_a` | mode |
+| `lualine_b` | git branch พร้อม icon `` |
+| `lualine_c` | folder root พร้อม icon ``, diagnostics, filetype icon, relative path |
+| `lualine_x` | git diff (ดึงจาก `vim.b.gitsigns_status_dict`) |
+| `lualine_y` | progress + location |
+| `lualine_z` | นาฬิกา ` HH:MM` |
+
+จุดสำคัญ:
+- `theme = "auto"` → ใช้สีจาก colorscheme ที่ใช้อยู่ (`tokyonight-night`) และอัปเดตเมื่อเปลี่ยน colorscheme
+- `pretty_path()` แบบ LazyVim → แสดง path แบบ relative กับ project root/cwd, ตัดเหลือ 3 ส่วนเมื่อยาวเกิน, ชื่อไฟล์เป็น bold, แสดง `●` เมื่อ modified และไอคอนล็อกเมื่อ readonly
+- `root_dir()` → แสดงชื่อโฟลเดอร์โปรเจกต์/โฟลเดอร์ไฟล์พร้อม icon `` สี `Special`
+- `branch` ใช้ icon ``
+- `diff` ใช้ข้อมูลจาก gitsigns จึงไม่ต้องรัน `git diff` เพิ่ม
+- diagnostics และ diff แสดงเฉพาะเมื่อมีข้อมูล (ไม่โชว์ 0)
+- `disabled_filetypes` ปิด statusline ใน dashboard/alpha ฯลฯ
+- ซ่อนทุก component เมื่อไม่มีชื่อไฟล์ (`has_file`) และเพิ่ม `vim.opt.shortmess:append("I")` ใน `lua/config/options.lua` → หน้าแรก Neovim เป็นหน้าโล่ง
+
+ตัวอย่าง statusline:
+
+```text
+ NORMAL   config1   nvim   lua/config/options.lua    5  2  Top 1:1   14:00
+```
+
+ตรวจสอบแล้ว:
+- เปิด `lua/config/options.lua` แสดง folder ` nvim`, path `lua/config/options.lua`, branch ` config1`, diff และเวลา
+- หน้าแรกของ Neovim ไม่มีข้อความ intro หรือ statusline (หน้าโล่ง)
+- `nvim --headless` โหลด config ได้ไม่มี error (`theme=auto`, `icons=true`)
+- `:messages` ไม่มี error หลังเปิดไฟล์และรอ LSP โหลด
+
+---
+
+## 15. สิ่งที่ยังค้างอยู่
 
 ### Clipboard
 
@@ -274,5 +403,6 @@ lua/core/plugins-list.lua
 lua/plugins/editor.lua
 lua/plugins/lspconfig.lua
 lua/plugins/ui.lua
+lua/plugins/utils.lua
 SUMMARY.md                       (ใหม่)
 ```

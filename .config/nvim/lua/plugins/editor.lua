@@ -67,8 +67,8 @@ require("nvim-autopairs").setup({})
 -- snacks
 require("snacks").setup({
 	indent = { enabled = true },
-	notifier = { enabled = false }, -- noice handles vim.notify
-	statuscolumn = { enabled = true },
+	notifier = { enabled = true }, -- use native vim.notify
+	statuscolumn = { enabled = false },
 	words = { enabled = true },
 })
 

@@ -15,34 +15,18 @@ require("which-key").setup({
 	},
 })
 
--- noice
+-- noice (minimal: keep LSP progress only, leave cmdline/messages/popupmenu to Neovim)
 require("noice").setup({
-	cmdline = {
-		enabled = true,
-		view = "cmdline_popup",
-		format = {
-			cmdline = { pattern = "^:", icon = "", lang = "vim" },
-			search_down = { kind = "search", pattern = "^/", icon = " 󰥗", lang = "regex" },
-			search_up = { kind = "search", pattern = "^%?", icon = " 󰥗", lang = "regex" },
-			filter = { pattern = "^:%s*!", icon = "$", lang = "bash" },
-			lua = { pattern = { "^:%s*lua%s+", "^:%s*lua%s*=%s*", "^:%s*=%s*" }, icon = "", lang = "lua" },
-			help = { pattern = "^:%s*he?l?p?%s+", icon = "󰋖" },
-			input = { view = "cmdline_input", icon = "󰥻 " },
-		},
+	cmdline = { enabled = false },
+	messages = { enabled = false },
+	popupmenu = { enabled = false },
+	notify = { enabled = false },
+	lsp = {
+		progress = { enabled = true },
+		hover = { enabled = false },
+		signature = { enabled = false },
+		message = { enabled = false },
 	},
-	views = {
-		cmdline_popup = {
-			border = {
-				style = "rounded",
-				padding = { 0, 1 },
-			},
-			filter_options = {},
-			win_options = {
-				winhighlight = { Normal = "Normal", FloatBorder = "DiagnosticInfo" },
-			},
-		},
-	},
-	notify = { enabled = true },
 })
 
 -- treesitter
@@ -108,14 +92,38 @@ require("nvim-highlight-colors").setup({
 })
 
 -- lualine (LazyVim-style)
-local lualine_icons = require("config.icons")
+local icons = require("config.icons")
 
--- Apply an arbitrary highlight group to a lualine component (from LazyVim)
-local function lualine_format(component, text, hl_group)
+local root_markers = {
+	".git",
+	"package.json",
+	"go.mod",
+	"Cargo.toml",
+	"pyproject.toml",
+	"Makefile",
+}
+
+local function has_file()
+	return vim.fn.expand("%:t") ~= ""
+end
+
+local function normalize(path)
+	if path == "" then
+		return ""
+	end
+	local ret = vim.fs.normalize(path)
+	if ret:sub(-1) == "/" and #ret > 1 then
+		ret = ret:sub(1, -2)
+	end
+	return ret
+end
+
+local function format_component(component, text, hl_group)
 	text = text:gsub("%%", "%%%%")
 	if not hl_group or hl_group == "" then
 		return text
 	end
+
 	component.hl_cache = component.hl_cache or {}
 	local lualine_hl_group = component.hl_cache[hl_group]
 	if not lualine_hl_group then
@@ -135,15 +143,13 @@ local function lualine_format(component, text, hl_group)
 	return component:format_hl(lualine_hl_group) .. text .. component:get_default_hl()
 end
 
--- Path relative to cwd/root, with a bold filename (from LazyVim)
 local function pretty_path(opts)
 	opts = vim.tbl_extend("force", {
-		relative = "cwd",
 		modified_hl = "MatchParen",
 		directory_hl = "",
 		filename_hl = "Bold",
-		modified_sign = "",
-		readonly_icon = " 󰌾 ",
+		modified_sign = " ●",
+		readonly_icon = " ",
 		length = 3,
 	}, opts or {})
 
@@ -153,132 +159,118 @@ local function pretty_path(opts)
 			return ""
 		end
 
-		path = vim.fs.normalize(path)
-		local cwd = vim.fs.normalize(vim.fn.getcwd())
-		local root = vim.fs.root(0, { ".git", "lua", "package.json", "go.mod", "Cargo.toml", "pyproject.toml" })
-		root = root and vim.fs.normalize(root) or cwd
+		local norm_path = vim.fs.normalize(path)
+		local root = vim.fs.root(0, root_markers)
+		local cwd = normalize(vim.fn.getcwd())
+		root = root and normalize(root) or nil
 
-		if opts.relative == "cwd" and path:find(cwd, 1, true) == 1 then
-			path = path:sub(#cwd + 2)
-		elseif path:find(root, 1, true) == 1 then
+		if root and norm_path:find(root, 1, true) == 1 then
 			path = path:sub(#root + 2)
+		elseif norm_path:find(cwd, 1, true) == 1 then
+			path = path:sub(#cwd + 2)
 		end
 
 		local sep = package.config:sub(1, 1)
 		local parts = vim.split(path, "[\\/]")
 
-		if opts.length == 0 then
-			-- keep all parts
-		elseif #parts > opts.length then
+		if opts.length ~= 0 and #parts > opts.length then
 			parts = { parts[1], "…", unpack(parts, #parts - opts.length + 2, #parts) }
 		end
 
 		if opts.modified_hl and vim.bo.modified then
 			parts[#parts] = parts[#parts] .. opts.modified_sign
-			parts[#parts] = lualine_format(self, parts[#parts], opts.modified_hl)
+			parts[#parts] = format_component(self, parts[#parts], opts.modified_hl)
 		else
-			parts[#parts] = lualine_format(self, parts[#parts], opts.filename_hl)
+			parts[#parts] = format_component(self, parts[#parts], opts.filename_hl)
 		end
 
 		local dir = ""
 		if #parts > 1 then
 			dir = table.concat({ unpack(parts, 1, #parts - 1) }, sep)
-			dir = lualine_format(self, dir .. sep, opts.directory_hl)
+			dir = format_component(self, dir .. sep, opts.directory_hl)
 		end
 
 		local readonly = ""
 		if vim.bo.readonly then
-			readonly = lualine_format(self, opts.readonly_icon, opts.modified_hl)
+			readonly = format_component(self, opts.readonly_icon, opts.modified_hl)
 		end
 
 		return dir .. parts[#parts] .. readonly
 	end
 end
 
--- Project root directory name (from LazyVim)
 local function root_dir()
-	local function get()
-		local root = vim.fs.root(0, {
-			".git",
-			"lua",
-			"package.json",
-			"go.mod",
-			"Cargo.toml",
-			"pyproject.toml",
-			"Makefile",
-		})
-		if not root then
-			return nil
-		end
-		if vim.fs.normalize(root) == vim.fs.normalize(vim.fn.getcwd()) then
-			return nil
-		end
-		return vim.fs.basename(root)
-	end
-
 	return {
 		function()
-			return "󱉭 " .. (get() or "")
+			local root = vim.fs.root(0, root_markers)
+			local folder
+			if root then
+				folder = vim.fs.basename(root)
+			else
+				local file = vim.fn.expand("%:p")
+				if file == "" then
+					return ""
+				end
+				folder = vim.fs.basename(vim.fn.fnamemodify(file, ":h"))
+			end
+			if not folder or folder == "" then
+				return ""
+			end
+			return icons.Folder .. folder
 		end,
-		cond = function()
-			return get() ~= nil
-		end,
+		color = "Special",
+		cond = has_file,
 	}
 end
 
 require("lualine").setup({
 	options = {
-		theme = "auto",
+		theme = "auto", -- follow the active colorscheme
+		icons_enabled = true,
 		globalstatus = vim.o.laststatus == 3,
-		disabled_filetypes = { statusline = { "dashboard", "alpha", "ministarter", "snacks_dashboard" } },
+		disabled_filetypes = {
+			statusline = { "dashboard", "alpha", "ministarter", "snacks_dashboard" },
+		},
+		component_separators = { left = "", right = "" },
+		section_separators = { left = "", right = "" },
 	},
 	sections = {
-		lualine_a = { "mode" },
-		lualine_b = { "branch" },
+		lualine_a = {
+			{ "mode", cond = has_file },
+		},
+		lualine_b = {
+			{ "branch", icon = "", cond = has_file },
+		},
 		lualine_c = {
 			root_dir(),
 			{
 				"diagnostics",
 				symbols = {
-					error = lualine_icons.Diagnostics.Error,
-					warn = lualine_icons.Diagnostics.Warn,
-					info = lualine_icons.Diagnostics.Info,
-					hint = lualine_icons.Diagnostics.Hint,
+					error = icons.Diagnostics.Error,
+					warn = icons.Diagnostics.Warn,
+					info = icons.Diagnostics.Info,
+					hint = icons.Diagnostics.Hint,
 				},
+				cond = has_file,
 			},
-			{ "filetype", icon_only = true, separator = "", padding = { left = 1, right = 0 } },
-			{ pretty_path() },
+			{
+				"filetype",
+				icon_only = true,
+				separator = "",
+				padding = { left = 1, right = 0 },
+				cond = has_file,
+			},
+			{ pretty_path(), cond = has_file },
 		},
 		lualine_x = {
 			{
-				function()
-					return require("noice").api.status.command.get()
-				end,
-				cond = function()
-					return package.loaded["noice"] and require("noice").api.status.command.has()
-				end,
-				color = function()
-					return { fg = require("lualine.utils.utils").extract_highlight_colors("Statement", "fg") }
-				end,
-			},
-			{
-				function()
-					return require("noice").api.status.mode.get()
-				end,
-				cond = function()
-					return package.loaded["noice"] and require("noice").api.status.mode.has()
-				end,
-				color = function()
-					return { fg = require("lualine.utils.utils").extract_highlight_colors("Constant", "fg") }
-				end,
-			},
-			{
 				"diff",
 				symbols = {
-					added = lualine_icons.Git.Added,
-					modified = lualine_icons.Git.Modified,
-					removed = lualine_icons.Git.Removed,
+					added = icons.Git.Added,
+					modified = icons.Git.Modified,
+					removed = icons.Git.Removed,
 				},
+				-- use gitsigns data instead of running git diff in the background
 				source = function()
 					local gitsigns = vim.b.gitsigns_status_dict
 					if gitsigns then
@@ -289,19 +281,30 @@ require("lualine").setup({
 						}
 					end
 				end,
+				cond = has_file,
 			},
 		},
 		lualine_y = {
-			{ "progress", separator = " ", padding = { left = 1, right = 0 } },
-			{ "location", padding = { left = 0, right = 1 } },
+			{ "progress", separator = " ", padding = { left = 1, right = 0 }, cond = has_file },
+			{ "location", padding = { left = 0, right = 1 }, cond = has_file },
 		},
 		lualine_z = {
-			function()
-				return " " .. os.date("%R")
-			end,
+			{
+				function()
+					return " " .. os.date("%R")
+				end,
+				cond = has_file,
+			},
 		},
 	},
-	extensions = { "oil", "lazy", "fzf", "quickfix", "man", "mason" },
+	inactive_sections = {
+		lualine_a = {},
+		lualine_b = {},
+		lualine_c = {},
+		lualine_x = {},
+		lualine_y = {},
+		lualine_z = {},
+	},
 })
 
 -- todo-comments
