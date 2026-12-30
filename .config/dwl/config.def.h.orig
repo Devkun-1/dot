@@ -3,20 +3,18 @@
   {((hex >> 24) & 0xFF) / 255.0f, ((hex >> 16) & 0xFF) / 255.0f,               \
    ((hex >> 8) & 0xFF) / 255.0f, (hex & 0xFF) / 255.0f}
 /* appearance */
-static const int sloppyfocus = 1;               /* focus follows mouse */
-static const int bypass_surface_visibility = 0; /* 1 means idle inhibitors will
-          disable idle tracking even if it's surface isn't visible  */
-static const unsigned int borderpx = 1;         /* border pixel of windows */
-static const unsigned int snap = 32;            /* snap pixel */
+static const int sloppyfocus = 1; /* focus follows mouse */
+static const int bypass_surface_visibility = 0; /* 1 means idle inhibitors will disable idle tracking even if it's
+          surface isn't visible  */
+static const unsigned int borderpx = 0; /* border pixel of windows */
+static const unsigned int snap = 32;    /* snap pixel */
 static const float rootcolor[] = COLOR(0x222222ff);
 static const float bordercolor[] = COLOR(0x444444ff);
 static const float focuscolor[] = COLOR(0x005577ff);
 static const float urgentcolor[] = COLOR(0xff0000ff);
 /* This conforms to the xdg-protocol. Set the alpha to zero to restore the old
  * behavior */
-static const float fullscreen_bg[] = {0.0f, 0.0f, 0.0f,
-
-                                      1.0f}; /* You can also use glsl colors */
+static const float fullscreen_bg[] = {0.0f, 0.0f, 0.0f,  1.0f}; /* You can also use glsl colors */
 
 /* tagging - TAGCOUNT must be no greater than 31 */
 #define TAGCOUNT (9)
@@ -24,15 +22,20 @@ static const float fullscreen_bg[] = {0.0f, 0.0f, 0.0f,
 /* logging */
 static int log_level = WLR_ERROR;
 
+
+static const int corner_radius             = 10;  /* radius of the corners of window contents, 0 disables them */
+static const int corner_radius_only_floating = 10; /* 1 means only floating windows have rounded corners */
+static const int shadow_sigma              = 0; /* blur sigma and size of window shadows, 0 disables them */
+static const float shadow_color[]          = COLOR(0x00000080);
+static const struct blur_data blur_data    = { .num_passes = 3, .radius = 5, .noise = 0.02f,
+                                               .brightness = 0.9f, .contrast = 0.9f, .saturation = 1.1f };
+
 /* Autostart */
 static const char *const autostart[] = {
-    "systemctl", "--user", "import-environment", "WAYLAND_DISPLAY",
-    "XDG_CURRENT_DESKTOP", NULL, "dbus-update-activation-environment",
-    "--systemd", "WAYLAND_DISPLAY", "XDG_CURRENT_DESKTOP=sway", NULL, "dunst",
-    "&", NULL, "swaybg", "-i",
-    "/home/kun/Pictures/Wallpapers/"
-    "cozy-rainy-night-desk-by-the-window-er-1366x768.jpg",
-    NULL,
+    "systemctl", "--user", "import-environment", "WAYLAND_DISPLAY", "XDG_CURRENT_DESKTOP", NULL,
+    "dbus-update-activation-environment", "--systemd", "WAYLAND_DISPLAY", "XDG_CURRENT_DESKTOP=sway", NULL,
+    "dunst", "&", NULL, 
+    "swaybg", "-i", "/home/kun/Pictures/Wallpapers/purple-cat-sleeping-on-a-bed-pg-1366x768.jpg", NULL,
     // "wbg", "/path/to/your/image", NULL,
     NULL /* terminate */
 };
@@ -42,6 +45,7 @@ static const Rule rules[] = {
     {"Gimp_EXAMPLE", NULL, 0, 1,
      -1}, /* Start on currently visible tags floating, not tiled */
     {"firefox_EXAMPLE", NULL, 1 << 8, 0, -1}, /* Start on ONLY tag "9" */
+		{"thunar", NULL,  0, 1, -1,},
     /* default/example rule: can be changed but cannot be eliminated; at least
        one rule must exist */
 };
@@ -71,10 +75,8 @@ static const MonitorRule monrules[] = {
 /* keyboard */
 static const struct xkb_rule_names xkb_rules = {
     .model = "pc105",
-    .layout =
-        "us,th", // Replace with your language codes (e.g., us and th for Thai)
-    .options =
-        "grp:alt_shift_toggle", // Or another toggle like "grp:win_space_toggle"
+    .layout = "us,th", // Replace with your language codes (e.g., us and th for Thai)
+    .options = "grp:alt_shift_toggle", // Or another toggle like "grp:win_space_toggle"
 };
 
 static const int repeat_rate = 80;
@@ -147,45 +149,37 @@ static const enum libinput_config_tap_button_map button_map =
 
 /* commands */
 static const char *termcmd[] = {"alacritty", NULL};
-static const char *menucmd[] = {"wmenu-run", "-f", "MartianMono Nerd Font 20",
-                                "-l"
-                                "20",
-                                NULL};
+static const char *menucmd[] = {
+"wmenu-run", 
+"-f", "MartianMono Nerd Font 20",
+"-l" "20",
+NULL
+};
 
 // screenshot
-static const char *screenshotfull[] = {
-    "/home/kun/.config/dwl/scripts/screenshot.sh", "full", NULL};
-static const char *screenshotarea[] = {
-    "/home/kun/.config/dwl/scripts/screenshot.sh", "area", NULL};
+static const char *screenshotfull[] = {"/home/kun/.config/dwl/scripts/screenshot.sh", "full", NULL};
+static const char *screenshotarea[] = {"/home/kun/.config/dwl/scripts/screenshot.sh", "area", NULL};
 
 // volume
-static const char *volup[] = {"/home/kun/.config/dwl/scripts/volume.sh", "up",
-                              NULL};
-static const char *voldown[] = {"/home/kun/.config/dwl/scripts/volume.sh",
-                                "down", NULL};
-static const char *volmute[] = {"/home/kun/.config/dwl/scripts/volume.sh",
-                                "mute", NULL};
+static const char *volup[] = {"/home/kun/.config/dwl/scripts/volume.sh", "up", NULL};
+static const char *voldown[] = {"/home/kun/.config/dwl/scripts/volume.sh", "down", NULL};
+static const char *volmute[] = {"/home/kun/.config/dwl/scripts/volume.sh", "mute", NULL};
 
 // brightness
-static const char *brighup[] = {"/home/kun/.config/dwl/scripts/brightness.sh",
-                                "up", NULL};
-static const char *brighdown[] = {"/home/kun/.config/dwl/scripts/brightness.sh",
-                                  "down", NULL};
+static const char *brighup[] = {"/home/kun/.config/dwl/scripts/brightness.sh", "up", NULL};
+static const char *brighdown[] = {"/home/kun/.config/dwl/scripts/brightness.sh", "down", NULL};
 
 // clipboard
-static const char *clipcmd[] = {
-    "sh", "-c", "cliphist list | fuzzel --dmenu | cliphist decode | wl-copy",
-    NULL};
+static const char *clipcmd[] = { "sh", "-c", "cliphist list | fuzzel --dmenu | cliphist decode | wl-copy", NULL};
 
 // emoji picker
-static const char *rofiemoji[] = {"rofi",  "-show", "emoji",
-                                  "-modi", "emoji", NULL};
+static const char *rofiemoji[] = { "rofi", "-show", "emoji", "-modi", "emoji", NULL};
 
 static const Key keys[] = {
     /* modifier                  key                  function argument */
     {MODKEY, XKB_KEY_p, spawn, {.v = menucmd}},
-    {MODKEY | WLR_MODIFIER_SHIFT, XKB_KEY_p, spawn, {.v = clipcmd}},
-    {MODKEY | WLR_MODIFIER_SHIFT, XKB_KEY_e, spawn, {.v = rofiemoji}},
+    {MODKEY| WLR_MODIFIER_SHIFT, XKB_KEY_p, spawn, {.v = clipcmd}},
+    {MODKEY| WLR_MODIFIER_SHIFT, XKB_KEY_e, spawn, {.v = rofiemoji}},
     {MODKEY, XKB_KEY_Return, spawn, {.v = termcmd}},
     {MODKEY, XKB_KEY_h, focusstack, {.i = +1}},
     {MODKEY, XKB_KEY_l, focusstack, {.i = -1}},
@@ -193,11 +187,11 @@ static const Key keys[] = {
     {MODKEY, XKB_KEY_d, incnmaster, {.i = -1}},
     {MODKEY, XKB_KEY_j, setmfact, {.f = -0.05f}},
     {MODKEY, XKB_KEY_k, setmfact, {.f = +0.05f}},
-    {MODKEY | WLR_MODIFIER_SHIFT, XKB_KEY_Return, zoom, {0}},
+    {MODKEY| WLR_MODIFIER_SHIFT, XKB_KEY_Return, zoom, {0}},
     {MODKEY, XKB_KEY_Tab, view, {0}},
     {MODKEY, XKB_KEY_q, killclient, {0}},
     {MODKEY, XKB_KEY_t, setlayout, {.v = &layouts[0]}},
-    {MODKEY, XKB_KEY_f, setlayout, {.v = &layouts[1]}}, // floating
+    {MODKEY, XKB_KEY_f, setlayout, {.v = &layouts[1]}}, //floating
     {MODKEY, XKB_KEY_m, setlayout, {.v = &layouts[2]}},
     {MODKEY, XKB_KEY_space, setlayout, {0}},
     {MODKEY | WLR_MODIFIER_SHIFT, XKB_KEY_space, togglefloating, {0}},
@@ -225,17 +219,18 @@ static const Key keys[] = {
     TAGKEYS(XKB_KEY_9, 8),
     {MODKEY | WLR_MODIFIER_SHIFT, XKB_KEY_q, quit, {0}},
 
-    {0, XKB_KEY_Print, spawn, {.v = screenshotfull}},
-    {MODKEY, XKB_KEY_Print, spawn, {.v = screenshotarea}},
+
+    { 0,      XKB_KEY_Print, spawn, {.v = screenshotfull} },
+    { MODKEY, XKB_KEY_Print, spawn, {.v = screenshotarea} },
 
     // volume
-    {0, XKB_KEY_XF86AudioRaiseVolume, spawn, {.v = volup}},
-    {0, XKB_KEY_XF86AudioLowerVolume, spawn, {.v = voldown}},
-    {0, XKB_KEY_XF86AudioMute, spawn, {.v = volmute}},
+    { 0, XKB_KEY_XF86AudioRaiseVolume, spawn, {.v = volup} },
+    { 0, XKB_KEY_XF86AudioLowerVolume, spawn, {.v = voldown} },
+    { 0, XKB_KEY_XF86AudioMute,        spawn, {.v = volmute} }, 
 
-    // brightness
-    {0, XKB_KEY_XF86MonBrightnessUp, spawn, {.v = brighup}},
-    {0, XKB_KEY_XF86MonBrightnessDown, spawn, {.v = brighdown}},
+    //brightness
+    { 0, XKB_KEY_XF86MonBrightnessUp,   spawn, {.v = brighup} },
+    { 0, XKB_KEY_XF86MonBrightnessDown, spawn, {.v = brighdown} },
 
     /* Ctrl-Alt-Backspace and Ctrl-Alt-Fx used to be handled by X server */
     {WLR_MODIFIER_CTRL | WLR_MODIFIER_ALT, XKB_KEY_BackSpace, quit, {0}},

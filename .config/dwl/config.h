@@ -13,16 +13,20 @@ static const float bordercolor[] = COLOR(0x444444ff);
 static const float focuscolor[] = COLOR(0x005577ff);
 static const float urgentcolor[] = COLOR(0xff0000ff);
 /* This conforms to the xdg-protocol. Set the alpha to zero to restore the old
+ 
  * behavior */
-static const float fullscreen_bg[] = {0.0f, 0.0f, 0.0f,
+static const float fullscreen_bg[] = {0.0f, 0.0f, 0.0f,  1.0f}; /* You can also use glsl colors */
 
-                                      1.0f}; /* You can also use glsl colors */
+/* animation */
+static const unsigned int animation_duration = 400; /* ms */
+static const float animation_curve[4] = {0.0f, 0.85f, 0.2f, 1.0f}; /* cubic-bezier x1, y1, x2, y2 */
 
 /* tagging - TAGCOUNT must be no greater than 31 */
 #define TAGCOUNT (9)
 
 /* logging */
 static int log_level = WLR_ERROR;
+
 
 static const int corner_radius             = 10;  /* radius of the corners of window contents, 0 disables them */
 static const int corner_radius_only_floating = 10; /* 1 means only floating windows have rounded corners */
@@ -80,8 +84,8 @@ static const struct xkb_rule_names xkb_rules = {
     .options = "grp:alt_shift_toggle", // Or another toggle like "grp:win_space_toggle"
 };
 
-static const int repeat_rate = 80;
-static const int repeat_delay = 200;
+static const int repeat_rate = 100;
+static const int repeat_delay = 300;
 
 /* Trackpad */
 static const int tap_to_click = 1;
